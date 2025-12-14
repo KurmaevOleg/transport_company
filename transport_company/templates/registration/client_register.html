@@ -1,0 +1,79 @@
+<!-- templates/registration/client_register.html -->
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Регистрация клиента{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white text-center">
+                <h4 class="mb-0"><i class="bi bi-person-plus me-2"></i>Регистрация клиента</h4>
+            </div>
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            {{ form.username|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.email|as_crispy_field }}
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            {{ form.first_name|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.last_name|as_crispy_field }}
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            {{ form.password1|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.password2|as_crispy_field }}
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            {{ form.phone|as_crispy_field }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form.is_legal_entity|as_crispy_field }}
+                        </div>
+                    </div>
+                    <div class="mb-3" id="company-field" style="display: none;">
+                        {{ form.company_name|as_crispy_field }}
+                    </div>
+                    <div class="d-grid gap-2 mt-3">
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-person-check me-2"></i>Зарегистрироваться
+                        </button>
+                    </div>
+                </form>
+                <div class="mt-3 text-center">
+                    <p class="text-muted mb-0">Уже есть аккаунт? <a href="{% url 'login' %}" class="text-decoration-none">Войти</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const isLegalEntity = document.getElementById('id_is_legal_entity');
+        const companyField = document.getElementById('company-field');
+
+        function toggleCompanyField() {
+            companyField.style.display = isLegalEntity.checked ? 'block' : 'none';
+        }
+
+        isLegalEntity.addEventListener('change', toggleCompanyField);
+        toggleCompanyField(); // Initial check
+    });
+</script>
+{% endblock %}

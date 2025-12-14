@@ -1,0 +1,107 @@
+<!-- templates/logistics/request_form.html -->
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ view.kwargs.pk|yesno:"Редактирование,Создание" }} заявки{% endblock %}
+
+{% block extra_css %}
+<style>
+    .map-container {
+        height: 300px;
+        background-color: #e9ecef;
+        border-radius: 0.5rem;
+        margin-bottom: 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #6c757d;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+    <div class="card-header bg-primary text-white">
+        <h4 class="mb-0">
+            <i class="bi bi-{{ view.kwargs.pk|yesno:'pencil,truck' }} me-2"></i>
+            {{ view.kwargs.pk|yesno:"Редактирование,Создание" }} заявки на перевозку
+        </h4>
+    </div>
+
+    <div class="card-body">
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            <div class="form-section">
+                <h5 class="mb-3 text-primary"><i class="bi bi-boxes me-2"></i>Информация о грузе</h5>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        {{ form.cargo_type|as_crispy_field }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="row">
+                            <div class="col-6">
+                                {{ form.cargo_weight|as_crispy_field }}
+                            </div>
+                            <div class="col-6">
+                                {{ form.cargo_volume|as_crispy_field }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    {{ form.cargo_description|as_crispy_field }}
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h5 class="mb-3 text-success"><i class="bi bi-geo-alt me-2"></i>Маршрут перевозки</h5>
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        {{ form.pickup_address|as_crispy_field }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.delivery_address|as_crispy_field }}
+                    </div>
+                </div>
+
+                <div class="map-container">
+                    <div class="text-center">
+                        <i class="bi bi-map fs-1 mb-2"></i>
+                        <p class="mb-0">Карта маршрута будет отображена здесь</p>
+                        <small class="text-muted">(В реальном приложении здесь будет интерактивная карта)</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h5 class="mb-3 text-warning"><i class="bi bi-clock me-2"></i>Сроки перевозки</h5>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        {{ form.requested_pickup_time|as_crispy_field }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        {{ form.requested_delivery_time|as_crispy_field }}
+                    </div>
+                </div>
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle me-2"></i>
+                    <small>
+                        Система автоматически рассчитает стоимость перевозки и проверит возможность выполнения в указанные сроки.
+                        Если заявка не может быть выполнена вовремя, она будет отклонена с указанием причины.
+                    </small>
+                </div>
+            </div>
+
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                <a href="{% url 'request_list' %}" class="btn btn-outline-secondary me-md-2">
+                    <i class="bi bi-x-circle me-1"></i>Отмена
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-circle me-1"></i>{{ view.kwargs.pk|yesno:"Сохранить изменения,Отправить заявку" }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

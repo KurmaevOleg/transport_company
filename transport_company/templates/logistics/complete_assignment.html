@@ -1,0 +1,111 @@
+<!-- templates/logistics/complete_assignment.html -->
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Завершение перевозки{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+    <div class="card-header bg-success text-white">
+        <h4 class="mb-0"><i class="bi bi-check-circle me-2"></i>Завершение перевозки</h4>
+    </div>
+
+    <div class="card-body">
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <h5 class="mb-3 text-primary"><i class="bi bi-truck me-2"></i>Информация о перевозке</h5>
+
+                <div class="mb-3">
+                    <div class="fw-bold">Заявка:</div>
+                    <div class="ps-3">
+                        <div><strong>#{{ assignment.request.id }}</strong></div>
+                        <div class="text-muted">{{ assignment.request.pickup_address }} → {{ assignment.request.delivery_address }}</div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="fw-bold">Водитель:</div>
+                    <div class="ps-3">
+                        <div>{{ assignment.driver.user.get_full_name }}</div>
+                        <div class="text-muted">{{ assignment.driver.phone }}</div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="fw-bold">Транспорт:</div>
+                    <div class="ps-3">
+                        <div>{{ assignment.vehicle.make }} {{ assignment.vehicle.model }}</div>
+                        <div class="text-muted">{{ assignment.vehicle.license_plate }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <h5 class="mb-3 text-warning"><i class="bi bi-clock-history me-2"></i>Хронология перевозки</h5>
+
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="fw-bold">Назначено:</div>
+                        <div>{{ assignment.assigned_at|date:"d.m.Y H:i" }}</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="fw-bold">Начало перевозки:</div>
+                        <div>{{ assignment.request.updated_at|date:"d.m.Y H:i" }}</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="fw-bold">Погрузка завершена:</div>
+                        <div>22.05.2025 14:30</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="fw-bold">В пути:</div>
+                        <div>22.05.2025 15:45</div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="fw-bold">Доставка завершена:</div>
+                        <div class="text-success">Сейчас</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-check-circle me-2"></i>Подтверждение завершения</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-success">
+                        <i class="bi bi-check-circle me-2"></i>
+                        <strong>Подтвердите завершение перевозки</strong><br>
+                        После подтверждения водитель и транспортное средство будут освобождены для новых заявок.
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Статус перевозки:</label>
+                        <select name="completion_status" class="form-select" required>
+                            <option value="completed" selected>Доставка успешно завершена</option>
+                            <option value="delivery_complete">Груз доставлен, требуется оформление документов</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Комментарий (необязательно):</label>
+                        <textarea name="comment" class="form-control" rows="3" placeholder="Добавьте комментарий о завершении перевозки..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                <a href="{% url 'dispatcher_dashboard' %}" class="btn btn-outline-secondary me-md-2">
+                    <i class="bi bi-arrow-left me-1"></i>Отмена
+                </a>
+                <button type="submit" class="btn btn-success">
+                    <i class="bi bi-check-circle me-1"></i>Подтвердить завершение
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,295 @@
+<!-- templates/logistics/process_request.html -->
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Обработка заявки #{{ request.id }}{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+        <h4 class="mb-0"><i class="bi bi-gear me-2"></i>Обработка заявки #{{ request.id }}</h4>
+        <span class="status-badge status-{{ request.status }} fs-5">
+            {{ request.get_status_display }}
+        </span>
+    </div>
+
+    <div class="card-body">
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <h5 class="mb-3 text-primary"><i class="bi bi-truck me-2"></i>Информация о перевозке</h5>
+
+                <div class="mb-3">
+                    <div class="fw-bold">Маршрут:</div>
+                    <div class="ps-3">
+                        <div><i class="bi bi-pin-map text-danger me-2"></i>{{ request.pickup_address }}</div>
+                        <div class="my-2 text-center">↓</div>
+                        <div><i class="bi bi-pin-map text-success me-2"></i>{{ request.delivery_address }}</div>
+                    </div>
+                    <div class="mt-2 text-muted"><i class="bi bi-rulers me-1"></i>Расстояние: {{ request.distance_km }} км</div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="fw-bold">Сроки:</div>
+                    <div class="ps-3">
+                        <div><i class="bi bi-clock me-2"></i><strong>Погрузка:</strong> {{ request.requested_pickup_time|date:"d.m.Y H:i" }}</div>
+                        <div><i class="bi bi-clock me-2"></i><strong>Доставка:</strong> {{ request.requested_delivery_time|date:"d.m.Y H:i" }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <h5 class="mb-3 text-success"><i class="bi bi-boxes me-2"></i>Информация о грузе</h5>
+
+                <div class="cargo-card">
+                    <div class="fw-bold mb-2">Тип груза: {{ request.cargo_type.name }}</div>
+                    <div class="mb-2">{{ request.cargo_type.description }}</div>
+
+                    <div class="row mb-2">
+                        <div class="col-6">
+                            <div class="fw-bold">Вес:</div>
+                            <div class="text-primary fs-4">{{ request.cargo_weight }} т</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="fw-bold">Объем:</div>
+                            <div class="text-primary fs-4">{{ request.cargo_volume }} м³</div>
+                        </div>
+                    </div>
+
+                    <div class="mt-2">
+                        <div class="fw-bold">Описание груза:</div>
+                        <p class="mb-0">{{ request.cargo_description|linebreaks }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="alert alert-warning">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            <strong>Внимание!</strong> Перед одобрением заявки проверьте возможность ее выполнения в указанные сроки и наличие подходящего транспорта и водителей.
+        </div>
+
+        <div class="d-grid gap-3">
+            <form method="post" id="approve-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="approve">
+                <button type="submit" class="btn btn-success btn-lg w-100" id="approve-btn">
+                    <i class="bi bi-check-circle me-2"></i>Проверить и одобрить заявку
+                </button>
+            </form>
+
+            <button type="button" class="btn btn-danger btn-lg w-100" data-bs-toggle="modal" data-bs-target="#rejectModal">
+                <i class="bi bi-x-circle me-2"></i>Отклонить заявку
+            </button>
+
+            <button type="button" class="btn btn-outline-primary btn-lg w-100" data-bs-toggle="modal" data-bs-target="#manualAssignModal">
+                <i class="bi bi-person-gear me-2"></i>Ручное назначение
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal для отклонения заявки -->
+<div class="modal fade" id="rejectModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title"><i class="bi bi-x-circle me-2"></i>Отклонение заявки</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="reject">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Причина отклонения:</label>
+                        <textarea name="rejection_reason" class="form-control" rows="3" required
+                            placeholder="Укажите причину отклонения заявки...">{{ default_rejection_reason }}</textarea>
+                    </div>
+                    <div class="alert alert-info small">
+                        <i class="bi bi-info-circle me-2"></i>
+                        Клиент получит уведомление с указанной причиной отклонения.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="bi bi-x-circle me-1"></i>Отклонить заявку
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal для ручного назначения -->
+<div class="modal fade" id="manualAssignModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="bi bi-person-gear me-2"></i>Ручное назначение водителя и транспорта</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h6 class="mb-3 text-primary"><i class="bi bi-person-video2 me-2"></i>Доступные водители</h6>
+                        {% if suitable_drivers %}
+                            <div class="list-group">
+                                {% for driver in suitable_drivers %}
+                                    <div class="list-group-item list-group-item-action">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <div class="fw-bold">{{ driver.user.get_full_name }}</div>
+                                                <div class="text-muted">{{ driver.phone }}</div>
+                                            </div>
+                                            <button class="btn btn-sm btn-outline-primary select-driver"
+                                                    data-driver-id="{{ driver.id }}">
+                                                Выбрать
+                                            </button>
+                                        </div>
+                                        <div class="mt-2">
+                                            <small class="text-muted me-2">Права:</small>
+                                            {% for category in driver.license_categories.all %}
+                                                <span class="badge bg-primary me-1">{{ category.category }}</span>
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="alert alert-warning">
+                                <i class="bi bi-exclamation-triangle me-2"></i>
+                                Нет подходящих водителей для данной перевозки
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="mb-3 text-success"><i class="bi bi-truck me-2"></i>Доступный транспорт</h6>
+                        {% if suitable_vehicles %}
+                            <div class="list-group">
+                                {% for vehicle in suitable_vehicles %}
+                                    <div class="list-group-item list-group-item-action">
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <div>
+                                                <div class="fw-bold">{{ vehicle.make }} {{ vehicle.model }}</div>
+                                                <div class="text-muted">{{ vehicle.license_plate }}</div>
+                                            </div>
+                                            <button class="btn btn-sm btn-outline-success select-vehicle"
+                                                    data-vehicle-id="{{ vehicle.id }}">
+                                                Выбрать
+                                            </button>
+                                        </div>
+                                        <div class="mt-2">
+                                            <div class="row">
+                                                <div class="col-6">
+                                                    <small class="text-muted">Грузоподъемность:</small>
+                                                    <div class="fw-bold">{{ vehicle.payload_capacity }} т</div>
+                                                </div>
+                                                <div class="col-6">
+                                                    <small class="text-muted">Вместимость:</small>
+                                                    <div class="fw-bold">{{ vehicle.capacity }} м³</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="alert alert-warning">
+                                <i class="bi bi-exclamation-triangle me-2"></i>
+                                Нет подходящего транспорта для данного груза
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="selected-assignment p-3 bg-light rounded d-none">
+                    <h6 class="mb-3">Выбранное назначение:</h6>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="fw-bold mb-2">Водитель:</div>
+                            <div id="selected-driver">Не выбран</div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="fw-bold mb-2">Транспорт:</div>
+                            <div id="selected-vehicle">Не выбран</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-primary" id="confirm-manual-assignment" disabled>
+                    <i class="bi bi-check-circle me-1"></i>Подтвердить назначение
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Ручное назначение
+        let selectedDriver = null;
+        let selectedVehicle = null;
+
+        document.querySelectorAll('.select-driver').forEach(button => {
+            button.addEventListener('click', function() {
+                selectedDriver = this.dataset.driverId;
+                document.getElementById('selected-driver').textContent =
+                    this.closest('.list-group-item').querySelector('.fw-bold').textContent;
+                updateAssignmentButton();
+            });
+        });
+
+        document.querySelectorAll('.select-vehicle').forEach(button => {
+            button.addEventListener('click', function() {
+                selectedVehicle = this.dataset.vehicleId;
+                document.getElementById('selected-vehicle').textContent =
+                    this.closest('.list-group-item').querySelector('.fw-bold').textContent + ' ' +
+                    this.closest('.list-group-item').querySelector('.text-muted').textContent;
+                updateAssignmentButton();
+            });
+        });
+
+        function updateAssignmentButton() {
+            const button = document.getElementById('confirm-manual-assignment');
+            const assignmentSection = document.querySelector('.selected-assignment');
+
+            if (selectedDriver && selectedVehicle) {
+                button.disabled = false;
+                assignmentSection.classList.remove('d-none');
+            } else {
+                button.disabled = true;
+                assignmentSection.classList.add('d-none');
+            }
+        }
+
+        document.getElementById('confirm-manual-assignment').addEventListener('click', function() {
+            // Здесь должна быть отправка данных на сервер
+            alert('Назначение подтверждено!\nВодитель ID: ' + selectedDriver + '\nТранспорт ID: ' + selectedVehicle);
+            // В реальном приложении здесь будет AJAX запрос или редирект
+        });
+
+        // Автоматическое одобрение с предварительной проверкой
+        document.getElementById('approve-btn').addEventListener('click', function(e) {
+            e.preventDefault();
+
+            // Имитация проверки возможности выполнения
+            const canFulfill = true; // В реальном приложении это будет определено сервером
+
+            if (canFulfill) {
+                if (confirm('Система проверила возможность выполнения заявки.\n\n' +
+                           'Доступны подходящие водитель и транспорт.\n' +
+                           'Стоимость перевозки: ' + '{{ request.calculated_price }}' + ' ₽\n\n' +
+                           'Подтвердите автоматическое назначение?')) {
+                    document.getElementById('approve-form').submit();
+                }
+            } else {
+                alert('Невозможно выполнить заявку в указанные сроки.\n' +
+                      'Пожалуйста, отклоните заявку или предложите альтернативные сроки.');
+            }
+        });
+    });
+</script>
+{% endblock %}

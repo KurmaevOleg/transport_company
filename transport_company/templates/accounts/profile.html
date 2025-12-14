@@ -1,0 +1,128 @@
+<!-- templates/accounts/profile.html -->
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Мой профиль{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-person me-2"></i>Информация о профиле</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-sm-3 fw-bold">Имя:</div>
+                    <div class="col-sm-9">{{ user.first_name|default:"Не указано" }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-3 fw-bold">Фамилия:</div>
+                    <div class="col-sm-9">{{ user.last_name|default:"Не указано" }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-3 fw-bold">Email:</div>
+                    <div class="col-sm-9">{{ user.email }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-3 fw-bold">Телефон:</div>
+                    <div class="col-sm-9">{{ user.phone|default:"Не указан" }}</div>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-sm-3 fw-bold">Тип пользователя:</div>
+                    <div class="col-sm-9">
+                        <span class="badge bg-primary">{{ user.get_user_type_display }}</span>
+                    </div>
+                </div>
+                {% if user.is_legal_entity %}
+                    <div class="row mb-3">
+                        <div class="col-sm-3 fw-bold">Компания:</div>
+                        <div class="col-sm-9">{{ user.company_name }}</div>
+                    </div>
+                {% endif %}
+                <div class="mt-4">
+                    <a href="#" class="btn btn-outline-primary me-2">
+                        <i class="bi bi-pencil me-1"></i>Редактировать профиль
+                    </a>
+                    <a href="#" class="btn btn-outline-danger">
+                        <i class="bi bi-key me-1"></i>Изменить пароль
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        {% if user.user_type == 'client' %}
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="bi bi-truck me-2"></i>Статистика перевозок</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-4 mb-3">
+                            <div class="fs-1 fw-bold text-success">{{ total_requests }}</div>
+                            <div class="text-muted">Всего заявок</div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="fs-1 fw-bold text-primary">{{ completed_requests }}</div>
+                            <div class="text-muted">Завершено</div>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <div class="fs-1 fw-bold text-danger">{{ rejected_requests }}</div>
+                            <div class="text-muted">Отклонено</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-warning text-white">
+                <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Последняя активность</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item">
+                        <small class="text-muted">Последний вход:</small>
+                        <div>{{ user.last_login|date:"d.m.Y H:i" }}</div>
+                    </li>
+                    <li class="list-group-item">
+                        <small class="text-muted">Дата регистрации:</small>
+                        <div>{{ user.date_joined|date:"d.m.Y H:i" }}</div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        {% if user.user_type == 'dispatcher' %}
+            <div class="card shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="bi bi-person-check me-2"></i>Моя статистика</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="fw-bold">Обработано заявок:</div>
+                        <div class="fs-2 fw-bold text-info">24</div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="fw-bold">Успешных перевозок:</div>
+                        <div class="fs-2 fw-bold text-success">22</div>
+                    </div>
+                    <div>
+                        <div class="fw-bold">Рейтинг:</div>
+                        <div class="text-warning">
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-fill"></i>
+                            <i class="bi bi-star-half"></i>
+                            <span class="ms-1">4.5</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

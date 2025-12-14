@@ -1,0 +1,146 @@
+<!-- templates/logistics/assign_request_manual.html -->
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Ручное назначение заявки #{{ request.id }}{% endblock %}
+
+{% block content %}
+<div class="card shadow-sm">
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+        <h4 class="mb-0"><i class="bi bi-person-gear me-2"></i>Ручное назначение заявки #{{ request.id }}</h4>
+        <span class="status-badge status-{{ request.status }} fs-5">
+            {{ request.get_status_display }}
+        </span>
+    </div>
+
+    <div class="card-body">
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <h5 class="mb-3 text-primary"><i class="bi bi-truck me-2"></i>Информация о перевозке</h5>
+
+                <div class="mb-3">
+                    <div class="fw-bold">Маршрут:</div>
+                    <div class="ps-3">
+                        <div><i class="bi bi-pin-map text-danger me-2"></i>{{ request.pickup_address }}</div>
+                        <div class="my-2 text-center">↓</div>
+                        <div><i class="bi bi-pin-map text-success me-2"></i>{{ request.delivery_address }}</div>
+                    </div>
+                    <div class="mt-2 text-muted"><i class="bi bi-rulers me-1"></i>Расстояние: {{ request.distance_km }} км</div>
+                </div>
+
+                <div class="mb-3">
+                    <div class="fw-bold">Сроки:</div>
+                    <div class="ps-3">
+                        <div><i class="bi bi-clock me-2"></i><strong>Погрузка:</strong> {{ request.requested_pickup_time|date:"d.m.Y H:i" }}</div>
+                        <div><i class="bi bi-clock me-2"></i><strong>Доставка:</strong> {{ request.requested_delivery_time|date:"d.m.Y H:i" }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <h5 class="mb-3 text-success"><i class="bi bi-boxes me-2"></i>Информация о грузе</h5>
+
+                <div class="cargo-card">
+                    <div class="fw-bold mb-2">Тип груза: {{ request.cargo_type.name }}</div>
+                    <div class="mb-2">{{ request.cargo_type.description }}</div>
+
+                    <div class="row mb-2">
+                        <div class="col-6">
+                            <div class="fw-bold">Вес:</div>
+                            <div class="text-primary fs-4">{{ request.cargo_weight }} т</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="fw-bold">Объем:</div>
+                            <div class="text-primary fs-4">{{ request.cargo_volume }} м³</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="bi bi-person-video2 me-2"></i>Выбор водителя и транспорта</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    {{ form|crispy }}
+
+                    <div class="mt-4">
+                        <h6 class="mb-3">Доступные водители:</h6>
+                        <div class="row">
+                            {% for driver in form.driver.field.queryset %}
+                                <div class="col-md-6 mb-3">
+                                    <div class="card border-left-primary h-100">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between align-items-start">
+                                                <div>
+                                                    <div class="fw-bold">{{ driver.user.get_full_name }}</div>
+                                                    <div class="text-muted">{{ driver.phone }}</div>
+                                                </div>
+                                                <span class="badge bg-primary">Доступен</span>
+                                            </div>
+                                            <div class="mt-2">
+                                                <small class="text-muted me-2">Права:</small>
+                                                {% for category in driver.license_categories.all %}
+                                                    <span class="badge bg-secondary me-1">{{ category.category }}</span>
+                                                {% endfor %}
+                                            </div>
+                                            <div class="mt-2">
+                                                <small class="text-muted">Стаж: {{ driver.experience_years }} лет</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <h6 class="mb-3">Доступный транспорт:</h6>
+                        <div class="row">
+                            {% for vehicle in form.vehicle.field.queryset %}
+                                <div class="col-md-6 mb-3">
+                                    <div class="card border-left-success h-100">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between align-items-start">
+                                                <div>
+                                                    <div class="fw-bold">{{ vehicle.make }} {{ vehicle.model }}</div>
+                                                    <div class="text-muted">{{ vehicle.license_plate }}</div>
+                                                </div>
+                                                <span class="badge bg-success">Доступен</span>
+                                            </div>
+                                            <div class="mt-2">
+                                                <div class="row">
+                                                    <div class="col-6">
+                                                        <small class="text-muted">Грузоподъемность:</small>
+                                                        <div class="fw-bold">{{ vehicle.payload_capacity }} т</div>
+                                                    </div>
+                                                    <div class="col-6">
+                                                        <small class="text-muted">Вместимость:</small>
+                                                        <div class="fw-bold">{{ vehicle.capacity }} м³</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                        <a href="{% url 'dispatcher_dashboard' %}" class="btn btn-outline-secondary me-md-2">
+                            <i class="bi bi-arrow-left me-1"></i>Отмена
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle me-1"></i>Назначить перевозку
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

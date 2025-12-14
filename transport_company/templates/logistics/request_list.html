@@ -1,0 +1,134 @@
+<!-- templates/logistics/request_list.html -->
+{% extends 'base.html' %}
+
+{% block title %}Мои заявки{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-list-task me-2"></i>Мои заявки на перевозку</h2>
+    {% if user.user_type == 'client' %}
+        <a href="{% url 'request_create' %}" class="btn btn-primary btn-lg">
+            <i class="bi bi-plus-circle me-2"></i>Новая заявка
+        </a>
+    {% endif %}
+</div>
+
+{% if object_list %}
+    <div class="row">
+        {% for request in object_list %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card request-card shadow-sm h-100">
+                    <div class="card-header request-header bg-light">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <h5 class="mb-1">Заявка #{{ request.id }}</h5>
+                            <span class="status-badge status-{{ request.status }}">
+                                {{ request.get_status_display }}
+                            </span>
+                        </div>
+                        <small class="text-muted">
+                            Создано: {{ request.created_at|date:"d.m.Y H:i" }}
+                        </small>
+                    </div>
+                    <div class="card-body request-body">
+                        <div class="mb-3">
+                            <div class="fw-bold text-primary">Маршрут:</div>
+                            <div>{{ request.pickup_address }} → {{ request.delivery_address }}</div>
+                            <div class="text-muted">{{ request.distance_km }} км</div>
+                        </div>
+
+                        <div class="cargo-card">
+                            <div class="fw-bold mb-1">Груз: {{ request.cargo_type.name }}</div>
+                            <div class="d-flex justify-content-between">
+                                <span>Вес: {{ request.cargo_weight }} т</span>
+                                <span>Объем: {{ request.cargo_volume }} м³</span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="fw-bold text-success">Сроки:</div>
+                            <div>Погрузка: {{ request.requested_pickup_time|date:"d.m.Y H:i" }}</div>
+                            <div>Доставка: {{ request.requested_delivery_time|date:"d.m.Y H:i" }}</div>
+                        </div>
+
+                        {% if request.calculated_price %}
+                            <div class="mt-3 pt-3 border-top">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="fw-bold">Стоимость:</div>
+                                    <div class="price-display">
+                                        {% if request.final_price %}
+                                            {{ request.final_price }} ₽
+                                        {% else %}
+                                            {{ request.calculated_price }} ₽
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="card-footer request-footer">
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'request_detail' request.pk %}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye me-1"></i>Подробнее
+                            </a>
+                            {% if user.user_type == 'client' and request.status == 'pending' %}
+                                <a href="{% url 'request_update' request.pk %}" class="btn btn-sm btn-outline-warning">
+                                    <i class="bi bi-pencil me-1"></i>Изменить
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if is_paginated %}
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page=1">&laquo; Первая</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Предыдущая</a>
+                    </li>
+                {% endif %}
+
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                        <li class="page-item active">
+                            <span class="page-link">{{ num }} <span class="visually-hidden">(current)</span></span>
+                        </li>
+                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                        <li class="page-item">
+                            <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}">Следующая</a>
+                    </li>
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Последняя &raquo;</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+{% else %}
+    <div class="text-center py-5">
+        <div class="display-4 text-muted mb-3">
+            <i class="bi bi-inbox"></i>
+        </div>
+        <h3 class="mb-3">У вас пока нет заявок</h3>
+        <p class="text-muted mb-4">Создайте первую заявку на перевозку</p>
+        {% if user.user_type == 'client' %}
+            <a href="{% url 'request_create' %}" class="btn btn-primary btn-lg">
+                <i class="bi bi-plus-circle me-2"></i>Создать заявку
+            </a>
+        {% endif %}
+    </div>
+{% endif %}
+{% endblock %}
